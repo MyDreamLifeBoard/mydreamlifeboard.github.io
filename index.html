@@ -1016,7 +1016,7 @@ $('exPdf').addEventListener('click',async()=>{if(!exCv)return;exMsg('Making your
    for(const [k,d] of Object.entries(j.images||{})){const b=await (await fetch(d)).blob();await idb.put(k,b)}
    const o=j.state;delete o.au;delete o.sy;o.t=Date.now();
    try{localStorage.setItem('irada-v2b-backup',JSON.stringify(S))}catch(_){}
-   localStorage.setItem('irada-v2b',JSON.stringify(o));localStorage.removeItem('irada-gdt');location.reload()}
+   localStorage.setItem('irada-v2b',JSON.stringify(o));localStorage.removeItem('irada-gdt');localStorage.setItem('irada-bk-win','1');location.reload()}
   catch(_){armed=null;M('That file is not a vision board backup.')}});
 }
 
@@ -1036,12 +1036,15 @@ const gSync=async()=>{if(VIEW||gBusy||!gTok)return;gBusy=true;gMsg('Syncing with
  try{const files=await gList(),fmap={};files.forEach(f=>fmap[f.name]=f.id);
   let R=null;if(fmap['vision-board.json']){try{R=await (await gGet(fmap['vision-board.json'])).json()}catch(e){}}
   const L=JSON.parse(JSON.stringify(S)),base=+localStorage.getItem('irada-gdt')||0,lt=L.t||0;let out=L,reload=false;
-  if(R&&R.t&&R.t!==lt){if(R.t>base&&lt>base){out=mergeS(R,L);out.t=Date.now();reload=true}else if(R.t>lt){out=R;reload=true}}
+  const bkWin=localStorage.getItem('irada-bk-win');
+  if(R&&R.qa&&!L.qa&&!bkWin){out=R;reload=true}
+  else if(R&&R.t&&R.t!==lt&&!bkWin){if(R.t>base&&lt>base){out=mergeS(R,L);out.t=Date.now();reload=true}else if(R.t>lt){out=R;reload=true}}
   for(const k of imgKeys(out)){const n=gName(k),b=await idb.get(k);
    if(b&&!fmap[n])await gUpload(n,b);
    else if(!b&&fmap[n]){await idb.put(k,await (await gGet(fmap[n])).blob());reload=true}}
   if(!R||R.t!==out.t)await gUpload('vision-board.json',new Blob([JSON.stringify(out)],{type:'application/json'}),fmap['vision-board.json']);
   localStorage.setItem('irada-gdt',String(out.t||0));
+  localStorage.removeItem('irada-bk-win');
   if(reload){localStorage.setItem('irada-v2b',JSON.stringify(out));sessionStorage.setItem('irada-gd-resume','1');location.reload();return}
   gMsg('Synced with your Google Drive ✓')}
  catch(e){gMsg(e.message==='auth'?'Press "Sync now" to reconnect to Google Drive.':'Could not reach Google Drive right now. Your entries are still saved on this device.')}
