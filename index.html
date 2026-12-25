@@ -1067,18 +1067,21 @@ const gSync=async()=>{if(VIEW||gBusy||!gTok)return;gBusy=true;gMsg('Syncing with
   gMsg('Synced with your Google Drive ✓')}
  catch(e){gMsg(e.message==='auth'?'Press "Sync now" to reconnect to Google Drive.':'Could not reach Google Drive right now. Your entries are still saved on this device.')}
  finally{gBusy=false}};
+const gLive=()=>gTok&&Date.now()<gTokExp;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&gLive())gSync()});
+setInterval(()=>{if(document.visibilityState==='visible'&&gLive()&&Date.now()-(window.pushAt||0)>15000)gSync()},60000);
 window.gKick=()=>{if(!gTok||Date.now()>gTokExp)return;clearTimeout(gTimer);gTimer=setTimeout(gSync,4000)};
 const gConnect=()=>{if(!(window.google&&google.accounts&&google.accounts.oauth2)){gMsg('Google sign-in is still loading. Try again in a moment.');return}
  const tc=google.accounts.oauth2.initTokenClient({client_id:GCLIENT,scope:'https://www.googleapis.com/auth/drive.appdata',
   callback:r=>{if(!r||r.error){gMsg('Not connected. Your entries are still saved on this device.');return}
-   gTok=r.access_token;gTokExp=Date.now()+((+r.expires_in||3600)-60)*1000;try{sessionStorage.setItem('irada-gtok',JSON.stringify([gTok,gTokExp]))}catch(e){}localStorage.setItem('irada-gd','1');$('gdBtn').textContent='↻ Sync now';$('gdOff').hidden=false;gSync()},
+   gTok=r.access_token;gTokExp=Date.now()+((+r.expires_in||3600)-60)*1000;try{localStorage.setItem('irada-gtok',JSON.stringify([gTok,gTokExp]))}catch(e){}localStorage.setItem('irada-gd','1');$('gdBtn').textContent='↻ Sync now';$('gdOff').hidden=false;gSync()},
   error_callback:()=>gMsg('Not connected. Your entries are still saved on this device.')});
  tc.requestAccessToken({prompt:localStorage.getItem('irada-gd')?'':'select_account consent'})};
 if(GCLIENT&&!VIEW){$('gd').hidden=false;
- try{const st=JSON.parse(sessionStorage.getItem('irada-gtok')||'null');if(st&&localStorage.getItem('irada-gd')&&Date.now()<st[1]){gTok=st[0];gTokExp=st[1];setTimeout(()=>{gMsg('Synced with your Google Drive ✓');gKick()},500)}}catch(e){}
+ try{const st=JSON.parse(localStorage.getItem('irada-gtok')||'null');if(st&&localStorage.getItem('irada-gd')&&Date.now()<st[1]){gTok=st[0];gTokExp=st[1];setTimeout(()=>{gMsg('Synced with your Google Drive ✓');gKick()},500)}}catch(e){}
  if(localStorage.getItem('irada-gd')){$('gdBtn').textContent='↻ Sync now';$('gdOff').hidden=false;gMsg(sessionStorage.getItem('irada-gd-resume')?'Updated from your Google Drive ✓ Press "Sync now" to keep syncing.':'Press "Sync now" to get your latest entries from Google Drive.');sessionStorage.removeItem('irada-gd-resume')}
  $('gdBtn').addEventListener('click',()=>{if(gTok&&Date.now()<gTokExp)gSync();else gConnect()});
- $('gdOff').addEventListener('click',()=>{try{if(gTok)google.accounts.oauth2.revoke(gTok)}catch(e){}gTok=null;localStorage.removeItem('irada-gd');localStorage.removeItem('irada-gdt');sessionStorage.removeItem('irada-gtok');$('gdBtn').textContent='☁ Connect Google Drive';$('gdOff').hidden=true;gMsg('Disconnected. Your entries stay on this device, and your copy in Google Drive is untouched.')});
+ $('gdOff').addEventListener('click',()=>{try{if(gTok)google.accounts.oauth2.revoke(gTok)}catch(e){}gTok=null;localStorage.removeItem('irada-gd');localStorage.removeItem('irada-gdt');localStorage.removeItem('irada-gtok');$('gdBtn').textContent='☁ Connect Google Drive';$('gdOff').hidden=true;gMsg('Disconnected. Your entries stay on this device, and your copy in Google Drive is untouched.')});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&gTok&&Date.now()<gTokExp)gSync()})}
 
 /* Paste an image copied from Pinterest or any site */
