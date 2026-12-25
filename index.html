@@ -1051,16 +1051,18 @@ const imgKeys=st=>[...((st.vb&&st.vb.items)||[]).filter(x=>x.t!=='txt'&&!x.u).ma
 const gName=k=>'img-'+k.replace(':','-');
 const gSync=async()=>{if(VIEW||gBusy||!gTok)return;gBusy=true;gMsg('Syncing with your Google Drive…');
  try{const files=await gList(),fmap={};files.forEach(f=>fmap[f.name]=f.id);
-  let R=null;if(fmap['vision-board.json']){try{R=await (await gGet(fmap['vision-board.json'])).json()}catch(e){}}
+  const NF='vb-state-3.json',rf=fmap[NF]||fmap['vision-board.json'];let R=null;if(rf){try{R=await (await gGet(rf)).json()}catch(e){}}
   const L=JSON.parse(JSON.stringify(S)),base=+localStorage.getItem('irada-gdt')||0,lt=L.t||0;let out=L,reload=false;
   const bkWin=localStorage.getItem('irada-bk-win'),rR=(R&&R.rs)||0,rL=L.rs||0;
   if(R&&rR!==rL){if(rR>rL){out=R;reload=true}}
+  else if(R&&R.qa&&!base&&!bkWin){out=R;reload=JSON.stringify(R)!==JSON.stringify(L)}
   else if(R&&R.qa&&!L.qa&&!bkWin){out=R;reload=true}
   else if(R&&R.t&&R.t!==lt&&!bkWin){if(R.t>base&&lt>base){out=mergeS(R,L);out.t=Date.now();reload=true}else if(R.t>lt){out=R;reload=true}}
   for(const k of imgKeys(out)){const n=gName(k),b=await idb.get(k);
    if(b&&!fmap[n])await gUpload(n,b);
    else if(!b&&fmap[n]){await idb.put(k,await (await gGet(fmap[n])).blob());reload=true}}
-  if(!R||R.t!==out.t)await gUpload('vision-board.json',new Blob([JSON.stringify(out)],{type:'application/json'}),fmap['vision-board.json']);
+  {const dn='vision-board-'+new Date().toISOString().slice(0,10)+'.json';if(R&&!fmap[dn])await gUpload(dn,new Blob([JSON.stringify(R)],{type:'application/json'}))}
+  if(!R||R.t!==out.t||!fmap[NF])await gUpload(NF,new Blob([JSON.stringify(out)],{type:'application/json'}),fmap[NF]);
   localStorage.setItem('irada-gdt',String(out.t||0));
   localStorage.removeItem('irada-bk-win');
   if(reload){localStorage.setItem('irada-v2b',JSON.stringify(out));sessionStorage.setItem('irada-gd-resume','1');location.reload();return}
@@ -1385,8 +1387,8 @@ booted=true;
  if(phone){const top=document.createElement('div');top.className='ptitle';look.after(top);top.append(title);
  top.after(nav);nav.after(rem);rem.classList.add('ptop');rem.after(hd)}
  const g=document.createElement('button');g.id='gearBtn';g.type='button';g.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';g.setAttribute('aria-label','Settings: Google Drive and backup');g.setAttribute('aria-expanded','false');
- const pn=document.createElement('div');pn.id='gearPanel';pn.hidden=true;pn.setAttribute('role','dialog');pn.setAttribute('aria-label','Settings');pn.innerHTML='<h3>Settings</h3>';
- const gd=$$('gd'),bk=$$('bk');if(gd)pn.append(gd);if(bk)pn.append(bk);document.body.append(g,pn);
+ const pn=document.createElement('div');pn.id='gearPanel';pn.hidden=true;pn.setAttribute('role','dialog');pn.setAttribute('aria-label','Settings');pn.innerHTML='<h3>Settings</h3><small style="display:block;margin-top:8px;opacity:.6">Version 25 Dec D</small>';
+ const gd=$$('gd'),bk=$$('bk');if(gd)pn.insertBefore(gd,pn.lastChild);if(bk)pn.insertBefore(bk,pn.lastChild);document.body.append(g,pn);
  const close=()=>{pn.hidden=true;g.setAttribute('aria-expanded','false')};
  g.addEventListener('click',e=>{e.stopPropagation();pn.hidden=!pn.hidden;g.setAttribute('aria-expanded',String(!pn.hidden))});
  document.addEventListener('click',e=>{if(!pn.hidden&&!pn.contains(e.target)&&e.target!==g)close()});
