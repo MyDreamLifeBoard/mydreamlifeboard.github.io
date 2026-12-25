@@ -369,6 +369,21 @@ body.viewing :is(#vbEdit,#galAdd,.pol .x,#wnAdd,#hEdit,#addBtn,#qf button[type=s
  .tabs #t-q{grid-column:1/-1;border-color:var(--p)}
  .tabs button[aria-selected=true]{background:var(--p);border-color:var(--p);color:#fff}
 }
+
+@media (max-width:700px){
+ .pmenu{display:none!important}
+ .tabs.tabs{display:flex!important;position:sticky;top:0;z-index:40;margin:0 -6px 12px;padding:8px 8px 10px;gap:6px;overflow-x:auto;flex-wrap:nowrap;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;border:0;border-radius:0 0 18px 18px;background:var(--card);box-shadow:0 8px 16px -12px rgba(0,0,0,.3);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+ .tabs.tabs::-webkit-scrollbar{display:none}
+ .tabs.tabs .sbt{display:none!important}
+ .tabs.tabs button{flex:0 0 auto;scroll-snap-align:start;min-height:44px;padding:4px 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-size:16px;white-space:nowrap}
+ .tabs.tabs button[aria-selected=true]{background:var(--p);border-color:var(--p);color:#fff}
+ .ptitle{text-align:center;margin:0 0 10px}
+ #reminder.ptop{margin-top:4px}
+}
+#gearBtn{display:flex;position:absolute;top:10px;right:12px;z-index:50;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);line-height:1;color:var(--p);align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.12);cursor:pointer;padding:0}
+#gearPanel{position:absolute;top:62px;right:12px;left:12px;max-width:420px;margin-left:auto;z-index:60;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.2);text-align:center}
+#gearPanel h3{margin:0 0 8px;font-size:20px}
+#gearPanel .gd{margin:0 0 10px}
 </style>
 </head>
 <body data-skin="lavender">
@@ -598,9 +613,7 @@ body.viewing :is(#vbEdit,#galAdd,.pol .x,#wnAdd,#hEdit,#addBtn,#qf button[type=s
   </div></div>
 
   <footer><span class="ribbon">Believe ♡ Plan ♡ Act ♡ Grow ♡ Repeat</span>
-  <p class="sample" style="font-size:14px;margin-top:14px">This live digital vision board is built by Arwa Abboud. If you need help building your own dashboard, email <a href="mailto:arwa@eltor.co">arwa@eltor.co</a>.</p>
-  <p class="sample" style="font-size:13px;margin-top:6px">Your privacy: this website keeps no data. Everything you enter stays in your own browser, and in your own Google Drive if you connect it.</p>
-  <p class="sample" style="font-size:13px;margin-top:6px">Free for personal, non-commercial use. To use it in your business or build your own version, email <a href="mailto:arwa@eltor.co">arwa@eltor.co</a> for support.</p>
+  <p class="sample" style="font-size:13px;margin-top:12px;line-height:1.5">Built by Arwa Abboud · Free for personal use · Your entries stay on your device (<a href="/privacy.html">privacy</a>) · Help or business: <a href="mailto:arwa@eltor.co">arwa@eltor.co</a></p>
   </footer>
 </div>
 
@@ -1359,6 +1372,23 @@ booted=true;
  document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
  document.addEventListener('click',e=>{if(pt.classList.contains('open')&&!e.target.closest('#pTabs,#pMenu'))set(false)});
  new MutationObserver(sync).observe(pt,{subtree:true,attributes:true,attributeFilter:['aria-selected']});sync()}
+</script>
+<script>
+(()=>{const phone=matchMedia('(max-width:700px)').matches;
+ const $$=id=>document.getElementById(id),hd=document.querySelector('header'),look=document.querySelector('.look'),nav=$$('pTabs'),rem=$$('reminder');
+ if(!hd||!nav||!rem||!look)return;const title=hd.children[1];
+ const top=document.createElement('div');top.className='ptitle';look.after(top);top.append(title);
+ if(phone){top.after(nav);nav.after(rem)}else top.after(rem);rem.classList.add('ptop');rem.after(hd);
+ const g=document.createElement('button');g.id='gearBtn';g.type='button';g.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';g.setAttribute('aria-label','Settings: Google Drive and backup');g.setAttribute('aria-expanded','false');
+ const pn=document.createElement('div');pn.id='gearPanel';pn.hidden=true;pn.setAttribute('role','dialog');pn.setAttribute('aria-label','Settings');pn.innerHTML='<h3>Settings</h3>';
+ const gd=$$('gd'),bk=$$('bk');if(gd)pn.append(gd);if(bk)pn.append(bk);document.body.append(g,pn);
+ const close=()=>{pn.hidden=true;g.setAttribute('aria-expanded','false')};
+ g.addEventListener('click',e=>{e.stopPropagation();pn.hidden=!pn.hidden;g.setAttribute('aria-expanded',String(!pn.hidden))});
+ document.addEventListener('click',e=>{if(!pn.hidden&&!pn.contains(e.target)&&e.target!==g)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ const tt=$$('t-today'),sync=()=>{const on=tt.getAttribute('aria-selected')==='true';rem.style.display=on?'':'none';if(on)nav.scrollLeft=0};sync();new MutationObserver(sync).observe(tt,{attributes:true,attributeFilter:['aria-selected']});
+ const sel=nav.querySelector('[aria-selected=true]');if(sel)sel.scrollIntoView({inline:'nearest',block:'nearest'});
+})();
 </script>
 </body>
 </html>
