@@ -1072,7 +1072,7 @@ const gConnect=()=>{if(!(window.google&&google.accounts&&google.accounts.oauth2)
   callback:r=>{if(!r||r.error){gMsg('Not connected. Your entries are still saved on this device.');return}
    gTok=r.access_token;gTokExp=Date.now()+((+r.expires_in||3600)-60)*1000;localStorage.setItem('irada-gd','1');$('gdBtn').textContent='↻ Sync now';$('gdOff').hidden=false;gSync()},
   error_callback:()=>gMsg('Not connected. Your entries are still saved on this device.')});
- tc.requestAccessToken({prompt:localStorage.getItem('irada-gd')?'':'consent'})};
+ tc.requestAccessToken({prompt:localStorage.getItem('irada-gd')?'':'select_account consent'})};
 if(GCLIENT&&!VIEW){$('gd').hidden=false;
  if(localStorage.getItem('irada-gd')){$('gdBtn').textContent='↻ Sync now';$('gdOff').hidden=false;gMsg(sessionStorage.getItem('irada-gd-resume')?'Updated from your Google Drive ✓ Press "Sync now" to keep syncing.':'Press "Sync now" to get your latest entries from Google Drive.');sessionStorage.removeItem('irada-gd-resume')}
  $('gdBtn').addEventListener('click',()=>{if(gTok&&Date.now()<gTokExp)gSync();else gConnect()});
