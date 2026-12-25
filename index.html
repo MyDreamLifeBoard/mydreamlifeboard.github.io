@@ -646,7 +646,7 @@ const packS=async o=>{const j=JSON.stringify(o);if(j.length<120000||typeof Compr
 const readS=async r=>{if(r&&r.z){const bin=atob(r.z),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
  return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}return JSON.parse(r.s)};
 const mergeS=(r,l)=>{const del=new Set([...(r.del||[]),...(l.del||[])]);
- const m=(a,b)=>{if(Array.isArray(a)&&Array.isArray(b)&&[...a,...b].every(x=>isO(x)&&x.id!=null)){const o=new Map();a.forEach(x=>o.set(x.id,x));b.forEach(x=>o.set(x.id,x));return [...o.values()].filter(x=>!del.has(x.id))}
+ const m=(a,b)=>{if(Array.isArray(a)&&Array.isArray(b)&&[...a,...b].every(x=>isO(x)&&x.id!=null)){const o=new Map();a.forEach(x=>o.set(x.id,x));b.forEach(x=>{const p=o.get(x.id);o.set(x.id,p&&p.img&&!x.img?p:x)});return [...o.values()].filter(x=>!del.has(x.id))}
   if(isO(a)&&isO(b)){const o={...a};for(const k in b)o[k]=k in a?m(a[k],b[k]):b[k];return o}return b===undefined?a:b};
  const o=m(r,l);o.del=[...del].slice(-500);if(o.vb&&r.vb&&l.vb)o.vb.z=Math.max(r.vb.z||0,l.vb.z||0);return o};
 const pushNow=async()=>{const o=JSON.parse(JSON.stringify(S));
@@ -1031,7 +1031,7 @@ $('exPdf').addEventListener('click',async()=>{if(!exCv)return;exMsg('Making your
    if(armed!==f.name+f.size){armed=f.name+f.size;M('This will replace what is on this page now with the backup. Choose the same file again to confirm.');return}
    armed=null;M('Loading your page…');
    for(const [k,d] of Object.entries(j.images||{})){const b=await (await fetch(d)).blob();await idb.put(k,b)}
-   const o=j.state;delete o.au;delete o.sy;o.t=Date.now();
+   const o=j.state;delete o.au;delete o.sy;o.t=Date.now();o.rs=o.t;
    try{localStorage.setItem('irada-v2b-backup',JSON.stringify(S))}catch(_){}
    localStorage.setItem('irada-v2b',JSON.stringify(o));localStorage.removeItem('irada-gdt');localStorage.setItem('irada-bk-win','1');location.reload()}
   catch(_){armed=null;M('That file is not a vision board backup.')}});
@@ -1053,8 +1053,9 @@ const gSync=async()=>{if(VIEW||gBusy||!gTok)return;gBusy=true;gMsg('Syncing with
  try{const files=await gList(),fmap={};files.forEach(f=>fmap[f.name]=f.id);
   let R=null;if(fmap['vision-board.json']){try{R=await (await gGet(fmap['vision-board.json'])).json()}catch(e){}}
   const L=JSON.parse(JSON.stringify(S)),base=+localStorage.getItem('irada-gdt')||0,lt=L.t||0;let out=L,reload=false;
-  const bkWin=localStorage.getItem('irada-bk-win');
-  if(R&&R.qa&&!L.qa&&!bkWin){out=R;reload=true}
+  const bkWin=localStorage.getItem('irada-bk-win'),rR=(R&&R.rs)||0,rL=L.rs||0;
+  if(R&&rR!==rL){if(rR>rL){out=R;reload=true}}
+  else if(R&&R.qa&&!L.qa&&!bkWin){out=R;reload=true}
   else if(R&&R.t&&R.t!==lt&&!bkWin){if(R.t>base&&lt>base){out=mergeS(R,L);out.t=Date.now();reload=true}else if(R.t>lt){out=R;reload=true}}
   for(const k of imgKeys(out)){const n=gName(k),b=await idb.get(k);
    if(b&&!fmap[n])await gUpload(n,b);
@@ -1070,13 +1071,14 @@ window.gKick=()=>{if(!gTok||Date.now()>gTokExp)return;clearTimeout(gTimer);gTime
 const gConnect=()=>{if(!(window.google&&google.accounts&&google.accounts.oauth2)){gMsg('Google sign-in is still loading. Try again in a moment.');return}
  const tc=google.accounts.oauth2.initTokenClient({client_id:GCLIENT,scope:'https://www.googleapis.com/auth/drive.appdata',
   callback:r=>{if(!r||r.error){gMsg('Not connected. Your entries are still saved on this device.');return}
-   gTok=r.access_token;gTokExp=Date.now()+((+r.expires_in||3600)-60)*1000;localStorage.setItem('irada-gd','1');$('gdBtn').textContent='↻ Sync now';$('gdOff').hidden=false;gSync()},
+   gTok=r.access_token;gTokExp=Date.now()+((+r.expires_in||3600)-60)*1000;try{sessionStorage.setItem('irada-gtok',JSON.stringify([gTok,gTokExp]))}catch(e){}localStorage.setItem('irada-gd','1');$('gdBtn').textContent='↻ Sync now';$('gdOff').hidden=false;gSync()},
   error_callback:()=>gMsg('Not connected. Your entries are still saved on this device.')});
  tc.requestAccessToken({prompt:localStorage.getItem('irada-gd')?'':'select_account consent'})};
 if(GCLIENT&&!VIEW){$('gd').hidden=false;
+ try{const st=JSON.parse(sessionStorage.getItem('irada-gtok')||'null');if(st&&localStorage.getItem('irada-gd')&&Date.now()<st[1]){gTok=st[0];gTokExp=st[1];setTimeout(()=>{gMsg('Synced with your Google Drive ✓');gKick()},500)}}catch(e){}
  if(localStorage.getItem('irada-gd')){$('gdBtn').textContent='↻ Sync now';$('gdOff').hidden=false;gMsg(sessionStorage.getItem('irada-gd-resume')?'Updated from your Google Drive ✓ Press "Sync now" to keep syncing.':'Press "Sync now" to get your latest entries from Google Drive.');sessionStorage.removeItem('irada-gd-resume')}
  $('gdBtn').addEventListener('click',()=>{if(gTok&&Date.now()<gTokExp)gSync();else gConnect()});
- $('gdOff').addEventListener('click',()=>{try{if(gTok)google.accounts.oauth2.revoke(gTok)}catch(e){}gTok=null;localStorage.removeItem('irada-gd');localStorage.removeItem('irada-gdt');$('gdBtn').textContent='☁ Connect Google Drive';$('gdOff').hidden=true;gMsg('Disconnected. Your entries stay on this device, and your copy in Google Drive is untouched.')});
+ $('gdOff').addEventListener('click',()=>{try{if(gTok)google.accounts.oauth2.revoke(gTok)}catch(e){}gTok=null;localStorage.removeItem('irada-gd');localStorage.removeItem('irada-gdt');sessionStorage.removeItem('irada-gtok');$('gdBtn').textContent='☁ Connect Google Drive';$('gdOff').hidden=true;gMsg('Disconnected. Your entries stay on this device, and your copy in Google Drive is untouched.')});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&gTok&&Date.now()<gTokExp)gSync()})}
 
 /* Paste an image copied from Pinterest or any site */
