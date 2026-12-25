@@ -1377,8 +1377,8 @@ booted=true;
 (()=>{const phone=matchMedia('(max-width:700px)').matches;
  const $$=id=>document.getElementById(id),hd=document.querySelector('header'),look=document.querySelector('.look'),nav=$$('pTabs'),rem=$$('reminder');
  if(!hd||!nav||!rem||!look)return;const title=hd.children[1];
- const top=document.createElement('div');top.className='ptitle';look.after(top);top.append(title);
- if(phone){top.after(nav);nav.after(rem)}else top.after(rem);rem.classList.add('ptop');rem.after(hd);
+ if(phone){const top=document.createElement('div');top.className='ptitle';look.after(top);top.append(title);
+ top.after(nav);nav.after(rem);rem.classList.add('ptop');rem.after(hd)}
  const g=document.createElement('button');g.id='gearBtn';g.type='button';g.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';g.setAttribute('aria-label','Settings: Google Drive and backup');g.setAttribute('aria-expanded','false');
  const pn=document.createElement('div');pn.id='gearPanel';pn.hidden=true;pn.setAttribute('role','dialog');pn.setAttribute('aria-label','Settings');pn.innerHTML='<h3>Settings</h3>';
  const gd=$$('gd'),bk=$$('bk');if(gd)pn.append(gd);if(bk)pn.append(bk);document.body.append(g,pn);
