@@ -1395,7 +1395,7 @@ booted=true;
  if(phone){const top=document.createElement('div');top.className='ptitle';look.after(top);top.append(title);
  top.after(nav);nav.after(rem);rem.classList.add('ptop');rem.after(hd)}
  const g=document.createElement('button');g.id='gearBtn';g.type='button';g.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';g.setAttribute('aria-label','Settings: Google Drive and backup');g.setAttribute('aria-expanded','false');
- const pn=document.createElement('div');pn.id='gearPanel';pn.hidden=true;pn.setAttribute('role','dialog');pn.setAttribute('aria-label','Settings');pn.innerHTML='<h3>Settings</h3><small style="display:block;margin-top:8px;opacity:.6">Version 25 Dec E</small>';
+ const pn=document.createElement('div');pn.id='gearPanel';pn.hidden=true;pn.setAttribute('role','dialog');pn.setAttribute('aria-label','Settings');pn.innerHTML='<h3>Settings</h3><small style="display:block;margin-top:8px;opacity:.6">Version 26 Dec F</small>';
  const gd=$$('gd'),bk=$$('bk');if(gd)pn.insertBefore(gd,pn.lastChild);if(bk)pn.insertBefore(bk,pn.lastChild);document.body.append(g,pn);
  const close=()=>{pn.hidden=true;g.setAttribute('aria-expanded','false')};
  g.addEventListener('click',e=>{e.stopPropagation();pn.hidden=!pn.hidden;g.setAttribute('aria-expanded',String(!pn.hidden))});
@@ -1405,7 +1405,7 @@ booted=true;
  const sel=nav.querySelector('[aria-selected=true]');if(sel)sel.scrollIntoView({inline:'nearest',block:'nearest'});
 })();
 </script>
-<script>(()=>{const V='E';const chk=async()=>{try{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+<script>(()=>{const V='F';const chk=async()=>{try{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
 const j=await (await fetch('/version.json?'+Date.now(),{cache:'no-store'})).json();if(j&&j.v&&j.v!==V&&sessionStorage.getItem('irada-upd')!==j.v){sessionStorage.setItem('irada-upd',j.v);location.replace('/?v='+j.v)}}catch(e){}};
 chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})})();</script>
 </body>
