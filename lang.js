@@ -168,7 +168,7 @@ ${A} .gpr input{background:linear-gradient(270deg,var(--c,var(--p)) var(--v,0%),
 ${A} .hwks button{text-align:right}${A} .hwks button i{background:linear-gradient(270deg,var(--p2) var(--p),var(--line) var(--p))}
 ${A} .gbub::before{left:auto;right:22px}
 ${A} .rem #ra{margin:4px 0 12px auto;max-height:150px}${A} .rem #ra:not([hidden])+#rv{display:none}
-${A} .rem :is(#rv,#rr){direction:ltr;text-align:left;display:block}${A} .rem cite{direction:ltr;text-align:right}
+${A} .rem:not(.inar) :is(#rv,#rr){direction:ltr;text-align:left;display:block}${A} .rem:not(.inar) cite{direction:ltr;text-align:right}
 ${A} .board,${A} .cstage{direction:ltr}${A} .board .hint{direction:rtl}${A} .vi .w{unicode-bidi:plaintext;line-height:1.35}
 ${A} :is(#bigGoal,.gbub,#zt,#picked,.wins li>span,#ms b,#goals b,.habits td:first-child){unicode-bidi:plaintext}
 ${A} .tx:is(.s0,.s3) .w{font-family:"Playfair Display","Amiri",serif}${A} .tx.s2 .w{font-family:"Playfair Display","Amiri",serif;font-style:normal}
